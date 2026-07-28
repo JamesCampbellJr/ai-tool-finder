@@ -21,12 +21,14 @@ npm run preview
 
 1. **Register the domain** — e.g. `ai-tool-finder.com` at Porkbun / Namecheap /
    Cloudflare Registrar (~$10–15/yr). Note the registrar's nameservers.
-2. **Create the GitHub repo** — `ai-tool-finder` (public). Then push this local
-   repo:
+2. **Create the GitHub repo + push** — automated via `scripts/provision-github.sh`
+   (one command, needs a `repo`-scoped PAT + your username):
    ```bash
-   git remote add origin git@github.com:<you>/ai-tool-finder.git
-   git push -u origin main
+   export GH_TOKEN=ghp_xxx GH_OWNER=your-username
+   ./scripts/provision-github.sh
    ```
+   The local repo is on the `main` branch (renamed from `master`) and CI
+   triggers on both `main` and `master`, so the quality gate runs on push.
 3. **Connect hosting** (pick one):
    - **Vercel:** Import the GitHub repo → Framework preset "Astro" → Deploy.
      Add a `DOMAIN` and point the registrar's DNS to Vercel's records.

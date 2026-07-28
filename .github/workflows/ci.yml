@@ -1,24 +1,35 @@
 name: CI
 
-# Build gate: ensures the Astro site always compiles.
-# Actual deploy is handled by the Vercel/Netlify git integration.
+# Trigger on all pushes and pull requests.
 on:
   push:
-    branches: [main, master]
   pull_request:
-    branches: [main, master]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - run: npm ci
-      - run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check (type-check)
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm run test
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:

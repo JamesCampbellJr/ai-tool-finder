@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+      "comment": "Read/write content MDX + config files in this repo (content engine)."
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "comment": "Repo ops: commits, PRs, issues, CI triggers. Needs GH_TOKEN in env."
+    },
+    "blogger": {
+      "command": "blogger-mcp-server",
+      "comment": "Cross-promo: republish excerpts to the noodlesai Blogger. Already registered in Hermes config."
+    }
+  }
+}

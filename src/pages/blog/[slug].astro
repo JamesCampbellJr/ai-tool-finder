@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import { getPost } from '../../lib/api';
+import { breadcrumbFor } from '../../lib/api';
+import { contentPageJsonLd } from '../../lib/jsonld';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('blog');
+  return entries.map((e) => ({ params: { slug: e.slug } }));
+}
+
+const { slug } = Astro.params;
+const post = slug ? await getPost(slug) : undefined;
+if (!post) return Astro.redirect('/404');
+
+const crumbs = breadcrumbFor({ label: post.title, href: `/blog/${post.slug}` });
+const jsonLd = contentPageJsonLd({
+  headline: post.title,
+  description: post.description,
+  datePublished: post.pubDate,
+  dateModified: post.updated ?? post.pubDate,
+  author: post.author,
+  faq: post.faq,
+  crumbs,
+});
+---
+
+<Layout title={`${post.title} — AI Tool Finder`} description={post.description} jsonLd={jsonLd}>
+  <Breadcrumbs crumbs={crumbs} />
+  <article class="prose mx-auto max-w-3xl">
+    <h1>{post.title}</h1>
+    <p class="text-sm text-slate-400">
+      By {post.author} · {new Date(post.pubDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+    </p>
+    <slot />
+  </article>
+  <Faq faq={post.faq} />
+</Layout>

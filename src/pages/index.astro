@@ -1,36 +1,133 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ToolCard from '../components/ToolCard.astro';
+import CategoryCard from '../components/CategoryCard.astro';
+import { homeConfig } from '../data/home';
+import {
+  getTool,
+  getComparison,
+  getGuide,
+  breadcrumbFor,
+} from '../lib/api';
+import { websiteJsonLd, organizationJsonLd, breadcrumbJsonLd } from '../lib/jsonld';
+
+const editorPicks = (await Promise.all(homeConfig.editorPicks.map(getTool))).filter(
+  (t) => t !== undefined
+);
+const comparisons = (await Promise.all(homeConfig.latestComparisons.map(getComparison))).filter(
+  (c) => c !== undefined
+);
+const guides = (await Promise.all(homeConfig.latestGuides.map(getGuide))).filter((g) => g !== undefined);
+
+const jsonLd = [
+  websiteJsonLd(),
+  organizationJsonLd(),
+  breadcrumbJsonLd(breadcrumbFor({ label: 'Home', href: '/' })),
+];
 ---
 
-<Layout>
-  <section class="text-center">
-    <p class="mb-3 inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand">
-      Coming soon
-    </p>
-    <h1 class="mb-4 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-      Find the right AI tool, fast.
-    </h1>
-    <p class="mx-auto mb-8 max-w-2xl text-lg text-slate-600">
-      AI Tool Finder is a curated directory and comparison site for AI
-      productivity and developer tools built for solopreneurs and small teams.
-      Honest comparisons and buying guides — not hype.
-    </p>
-    <div class="flex justify-center gap-4">
-      <a
-        href="/categories"
-        class="rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark"
-      >
-        Browse categories
-      </a>
-      <a
-        href="/about"
-        class="rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-      >
-        Learn more
-      </a>
+<Layout
+  title="AI Tool Finder — Honest AI Tool Comparisons"
+  description={homeConfig.heroSubline}
+  jsonLd={jsonLd}
+>
+  <!-- Hero -->
+  <section class="rounded-2xl bg-brand-light px-6 py-12 text-center sm:px-12">
+    <h1 class="text-3xl font-bold text-slate-900 sm:text-4xl">{homeConfig.heroHeadline}</h1>
+    <p class="mx-auto mt-3 max-w-2xl text-lg text-slate-600">{homeConfig.heroSubline}</p>
+    <form action="/search" method="get" class="mx-auto mt-6 flex max-w-xl overflow-hidden rounded-full border border-slate-300 bg-white">
+      <input
+        type="search"
+        name="q"
+        placeholder={homeConfig.searchPlaceholder}
+        class="w-full px-5 py-3 text-slate-800 outline-none"
+        aria-label="Search AI tools"
+      />
+      <button type="submit" class="bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">
+        Search
+      </button>
+    </form>
+    <p class="mt-3 text-sm text-slate-500">Or <a href="/directory" class="underline">browse the full directory</a>.</p>
+  </section>
+
+  <!-- Top categories -->
+  <section class="mt-12">
+    <h2 class="text-2xl font-bold text-slate-900">Browse by category</h2>
+    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {homeConfig.topCategories.map((slug) => <CategoryCard slug={slug} />)}
     </div>
-    <p class="mt-12 text-sm text-slate-400">
-      Placeholder site · live deployment in progress. Content engine launches next.
-    </p>
+  </section>
+
+  <!-- Editor picks -->
+  {editorPicks.length > 0 && (
+    <section class="mt-12">
+      <h2 class="text-2xl font-bold text-slate-900">Editor's picks</h2>
+      <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {editorPicks.map((tool) => <ToolCard tool={tool} />)}
+      </div>
+    </section>
+  )}
+
+  <!-- ICP quick links -->
+  <section class="mt-12">
+    <h2 class="text-2xl font-bold text-slate-900">Best for…</h2>
+    <div class="mt-4 flex flex-wrap gap-3">
+      {homeConfig.icpQuickLinks.map((l) => (
+        <a
+          href={l.href}
+          class="rounded-full border border-brand bg-white px-4 py-2 text-sm font-medium text-brand hover:bg-brand-light"
+        >
+          {l.label}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Latest comparisons -->
+  {comparisons.length > 0 && (
+    <section class="mt-12">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold text-slate-900">Latest comparisons</h2>
+        <a href="/compare" class="text-sm font-medium text-brand hover:underline">All comparisons →</a>
+      </div>
+      <ul class="mt-4 space-y-2">
+        {comparisons.map((c) => (
+          <li>
+            <a href={`/compare/${c.slug}`} class="block rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-brand">
+              {c.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- Latest guides -->
+  {guides.length > 0 && (
+    <section class="mt-12">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold text-slate-900">Guides</h2>
+        <a href="/guides" class="text-sm font-medium text-brand hover:underline">All guides →</a>
+      </div>
+      <ul class="mt-4 space-y-2">
+        {guides.map((g) => (
+          <li>
+            <a href={`/guides/${g.slug}`} class="block rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-brand">
+              {g.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- Newsletter -->
+  <section class="mt-12 rounded-2xl border border-slate-200 bg-white p-8 text-center">
+    <h2 class="text-xl font-bold text-slate-900">Get the weekly roundup</h2>
+    <p class="mx-auto mt-2 max-w-xl text-slate-600">{homeConfig.newsletterCopy}</p>
+    <form action="/api/subscribe" method="post" class="mx-auto mt-4 flex max-w-md overflow-hidden rounded-full border border-slate-300">
+      <input type="email" name="email" required placeholder="you@example.com" class="w-full px-5 py-3 outline-none" aria-label="Email address" />
+      <button type="submit" class="bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-dark">Subscribe</button>
+    </form>
   </section>
 </Layout>

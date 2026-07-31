@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbFor } from '../lib/api';
+import { breadcrumbJsonLd } from '../lib/jsonld';
+
+const jsonLd = [breadcrumbJsonLd(breadcrumbFor({ label: 'Disclosure', href: '/disclosure' }))];
+---
+
+<Layout title="Affiliate Disclosure — AI Tool Finder" description="Our affiliate link policy and FTC disclosure." jsonLd={jsonLd}>
+  <h1 class="text-3xl font-bold text-slate-900">Affiliate Disclosure</h1>
+  <article class="prose mt-4">
+    <p>
+      AI Tool Finder is supported by its readers. Some of the links on this site are affiliate
+      links, which means we may earn a commission — at no extra cost to you — if you sign up for
+      or purchase a tool after clicking.
+    </p>
+    <p>
+      Affiliate relationships never affect our ratings or rankings. Our scores come from a fixed
+      methodology (ease, power, value), and a tool's place on a page is determined by that score,
+      not by its commission rate.
+    </p>
+    <p>
+      This disclosure is provided in accordance with the FTC's guidelines on endorsements. When a
+      page contains affiliate links, you'll see a note in the footer and on the relevant call-to-action.
+    </p>
+  </article>
+</Layout>

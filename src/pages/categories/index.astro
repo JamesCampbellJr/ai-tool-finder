@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CategoryCard from '../../components/CategoryCard.astro';
+import { getAllCategories } from '../../lib/api';
+import { breadcrumbFor } from '../../lib/api';
+import { organizationJsonLd, breadcrumbJsonLd } from '../../lib/jsonld';
+
+const categories = await getAllCategories();
+const jsonLd = [organizationJsonLd(), breadcrumbJsonLd(breadcrumbFor({ label: 'Categories', href: '/categories' }))];
+---
+
+<Layout title="AI Tool Categories — AI Tool Finder" description="Browse AI tools by category: writing, image, video, coding, voice, productivity, marketing, and research." jsonLd={jsonLd}>
+  <h1 class="text-3xl font-bold text-slate-900">AI Tool Categories</h1>
+  <p class="mt-2 text-slate-600">Pick a pillar to see our ranked picks and hands-on reviews.</p>
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {categories.map((c) => <CategoryCard slug={c.slug} />)}
+  </div>
+</Layout>

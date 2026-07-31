@@ -2,11 +2,16 @@
 interface Props {
   title?: string;
   description?: string;
+  jsonLd?: object[];
 }
 const {
   title = 'AI Tool Finder',
   description = 'Find the right AI tool fast — honest comparisons, not hype.',
+  jsonLd,
 } = Astro.props;
+
+const siteUrl = 'https://ai-tool-finder.com';
+const canonical = siteUrl + (Astro.url.pathname === '/' ? '' : Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -14,28 +19,76 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {jsonLd?.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+    {/* Analytics: pageview beacon -> same-origin /event (collected by production server).
+        Build-safe: conditional on the PUBLIC_ANALYTICS_URL env (defaults to /event in
+        production server). No third-party dependency required. */}
+    {(import.meta.env.PUBLIC_ANALYTICS_URL ?? '/event') && (
+      <script is:inline define:vars={{ analyticsUrl: import.meta.env.PUBLIC_ANALYTICS_URL || '/event' }}>
+        (function () {
+          try {
+            var body = JSON.stringify({
+              kind: 'pageview',
+              path: location.pathname,
+              ref: document.referrer || '',
+              ua: navigator.userAgent,
+              ts: new Date().toISOString(),
+            });
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(analyticsUrl, new Blob([body], { type: 'application/json' }));
+            } else {
+              fetch(analyticsUrl, { method: 'POST', body: body, headers: { 'content-type': 'application/json' }, keepalive: true });
+            }
+          } catch (e) { /* best-effort */ }
+        })();
+      </script>
+    )}
   </head>
-  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <header class="border-b border-slate-200 bg-white">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <a href="/" class="text-lg font-bold text-brand">AI Tool Finder</a>
-        <nav class="space-x-4 text-sm text-slate-600">
-          <a href="/categories" class="hover:text-brand">Categories</a>
-          <a href="/tools" class="hover:text-brand">Tools</a>
-          <a href="/about" class="hover:text-brand">About</a>
-        </nav>
-      </div>
-    </header>
-    <main class="mx-auto max-w-5xl px-4 py-12">
+  <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    <slot name="header">
+      <header class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+          <a href="/" class="text-lg font-bold text-brand">AI Tool Finder</a>
+          <nav class="flex flex-wrap gap-4 text-sm text-slate-600">
+            <a href="/categories" class="hover:text-brand">Categories</a>
+            <a href="/tools" class="hover:text-brand">Tools</a>
+            <a href="/compare" class="hover:text-brand">Comparisons</a>
+            <a href="/guides" class="hover:text-brand">Guides</a>
+            <a href="/blog" class="hover:text-brand">Blog</a>
+            <a href="/directory" class="hover:text-brand">Directory</a>
+            <a href="/about" class="hover:text-brand">About</a>
+          </nav>
+        </div>
+      </header>
+    </slot>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10" data-pagefind-body>
       <slot />
     </main>
+
     <footer class="border-t border-slate-200 bg-white">
-      <div class="mx-auto max-w-5xl px-4 py-6 text-sm text-slate-500">
-        © {new Date().getFullYear()} AI Tool Finder. Affiliate disclosure: some
-        links may earn us a commission.
+      <div class="mx-auto max-w-6xl px-4 py-8 text-sm text-slate-500">
+        <p>
+          © {new Date().getFullYear()} AI Tool Finder. Some links are affiliate links — we may
+          earn a commission at no extra cost to you. Read our
+          <a href="/disclosure" class="text-brand underline">disclosure</a>.
+        </p>
+        <p class="mt-2">
+          <a href="/about" class="hover:text-brand">About</a> ·
+          <a href="/contact" class="hover:text-brand">Contact</a> ·
+          <a href="/disclosure" class="hover:text-brand">Disclosure</a>
+        </p>
       </div>
     </footer>
   </body>

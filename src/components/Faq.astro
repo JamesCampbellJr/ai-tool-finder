@@ -1,0 +1,20 @@
+---
+import type { FaqItem } from '../lib/types';
+interface Props {
+  faq?: FaqItem[];
+}
+const { faq } = Astro.props;
+if (!faq || faq.length === 0) return null;
+---
+
+<section class="mt-10">
+  <h2 class="text-2xl font-bold text-slate-900">Frequently asked questions</h2>
+  <dl class="mt-4 space-y-4">
+    {faq.map((f) => (
+      <div class="rounded-lg border border-slate-200 bg-white p-4">
+        <dt class="font-semibold text-slate-900">{f.q}</dt>
+        <dd class="mt-1 text-slate-700">{f.a}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

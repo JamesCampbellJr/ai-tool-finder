@@ -33,7 +33,7 @@ fi
 REMOTE_URL="https://${GH_OWNER}:${GH_TOKEN}@github.com/${GH_OWNER}/${REPO_NAME}.git"
 
 echo "==> Ensuring GitHub repo ${GH_OWNER}/${REPO_NAME} exists ..."
-if curl -s -o /dev/null -w '%{http_code}' \
+curl -s -o /dev/null -w '%{http_code}' \
      -H "Authorization: Bearer ${GH_TOKEN}" \
      "https://api.github.com/repos/${GH_OWNER}/${REPO_NAME}" | grep -q 200; then
   echo "    Repo already exists — continuing."

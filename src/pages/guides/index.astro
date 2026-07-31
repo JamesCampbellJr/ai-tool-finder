@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getAllGuides } from '../../lib/api';
+import { ICP_LABELS } from '../../data/taxonomy';
+import { breadcrumbFor } from '../../lib/api';
+import { organizationJsonLd, breadcrumbJsonLd } from '../../lib/jsonld';
+
+const guides = await getAllGuides();
+const jsonLd = [organizationJsonLd(), breadcrumbJsonLd(breadcrumbFor({ label: 'Guides', href: '/guides' }))];
+---
+
+<Layout title="AI Tool Guides — AI Tool Finder" description="Curated AI tool stacks for your role: solo consultants, writers, indie hackers, and agencies." jsonLd={jsonLd}>
+  <h1 class="text-3xl font-bold text-slate-900">AI Tool Guides</h1>
+  <p class="mt-2 text-slate-600">Pick your role to see a stack that fits.</p>
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {guides.map((g) => (
+      <a href={`/guides/${g.slug}`} class="block rounded-xl border border-slate-200 bg-white p-5 hover:border-brand">
+        <span class="text-xs font-semibold uppercase tracking-wide text-brand">{ICP_LABELS[g.icp]}</span>
+        <h2 class="mt-1 text-lg font-bold text-slate-900">{g.title}</h2>
+        <p class="mt-1 text-sm text-slate-600">{g.intro}</p>
+      </a>
+    ))}
+  </div>
+</Layout>

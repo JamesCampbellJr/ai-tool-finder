@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getAllComparisons } from '../../lib/api';
+import { breadcrumbFor } from '../../lib/api';
+import { organizationJsonLd, breadcrumbJsonLd } from '../../lib/jsonld';
+
+const comparisons = await getAllComparisons();
+const jsonLd = [organizationJsonLd(), breadcrumbJsonLd(breadcrumbFor({ label: 'Comparisons', href: '/compare' }))];
+---
+
+<Layout title="AI Tool Comparisons — AI Tool Finder" description="Head-to-head AI tool comparisons with specs, pricing, and a clear verdict." jsonLd={jsonLd}>
+  <h1 class="text-3xl font-bold text-slate-900">AI Tool Comparisons</h1>
+  <p class="mt-2 text-slate-600">Side-by-side breakdowns to help you choose.</p>
+  <ul class="mt-6 space-y-3">
+    {comparisons.map((c) => (
+      <li>
+        <a href={`/compare/${c.slug}`} class="block rounded-xl border border-slate-200 bg-white p-5 hover:border-brand">
+          <h2 class="text-lg font-bold text-slate-900">{c.title}</h2>
+          <p class="mt-1 text-sm text-slate-600">{c.description}</p>
+          <p class="mt-2 text-sm font-medium text-brand">Verdict: {c.verdict}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Layout>

@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { getAllTools } from '../../lib/api';
+import { organizationJsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '../../lib/jsonld';
+import { breadcrumbFor } from '../../lib/api';
+
+const tools = await getAllTools();
+const jsonLd = [organizationJsonLd(), collectionPageJsonLd(), breadcrumbJsonLd(breadcrumbFor({ label: 'Tools', href: '/tools' }))];
+---
+
+<Layout title="All AI Tools — AI Tool Finder" description="Every AI tool we've reviewed, ranked and filterable by category, pricing, and use case." jsonLd={jsonLd}>
+  <h1 class="text-3xl font-bold text-slate-900">All AI Tools</h1>
+  <p class="mt-2 text-slate-600">{tools.length} tools reviewed and counting.</p>
+  <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {tools.map((tool) => <ToolCard tool={tool} />)}
+  </div>
+</Layout>

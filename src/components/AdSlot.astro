@@ -1,0 +1,36 @@
+---
+// Display-ad slot. With ads disabled (default) it renders a clearly-labelled
+// placeholder box so layouts don't collapse. With ads enabled it emits a managed
+// provider container (and the provider script is injected via Layout).
+import { adsEnabled, adProvider, adSiteId, AD_SLOTS } from '../lib/ads.mjs';
+
+interface Props {
+  slot?: keyof typeof AD_SLOTS;
+  class?: string;
+}
+
+const { slot = 'inContent', class: className = '' } = Astro.props;
+const meta = AD_SLOTS[slot] || AD_SLOTS.inContent;
+const enabled = adsEnabled();
+const provider = adProvider();
+const siteId = adSiteId();
+---
+
+{
+  enabled ? (
+    <aside class={`ad-slot ad-slot--${slot} ${className}`} aria-label={meta.label}>
+      <span class="ad-label">{meta.label}</span>
+      <div
+        class="ad-container"
+        data-ad-provider={provider}
+        data-ad-site={siteId}
+        data-ad-slot={meta.id}
+      />
+    </aside>
+  ) : (
+    <aside class={`ad-slot ad-slot--placeholder ad-slot--${slot} ${className}`} aria-label={meta.label}>
+      <span class="ad-label">{meta.label}</span>
+      <div class="ad-placeholder">Advertisement ({meta.id})</div>
+    </aside>
+  )
+}

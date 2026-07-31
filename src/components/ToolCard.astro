@@ -1,0 +1,42 @@
+---
+import type { ToolProfile } from '../lib/types';
+import StarRating from './StarRating.astro';
+import AffiliateCTA from './AffiliateCTA.astro';
+import UpdatedBadge from './UpdatedBadge.astro';
+
+interface Props {
+  tool: ToolProfile;
+}
+const { tool } = Astro.props;
+
+const priceLabel =
+  tool.pricingFrom === 0
+    ? 'Free'
+    : `From $${tool.pricingFrom}/mo`;
+---
+
+<article class="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h3 class="text-lg font-bold text-slate-900">
+        <a href={`/tools/${tool.slug}`} class="hover:text-brand">{tool.title}</a>
+      </h3>
+      <p class="mt-0.5 text-sm text-slate-500">{tool.tagline}</p>
+    </div>
+    {tool.featured && (
+      <span class="rounded-full bg-brand-light px-2 py-0.5 text-xs font-semibold text-brand">Editor's pick</span>
+    )}
+  </div>
+
+  <div class="mt-3 flex items-center gap-3">
+    <StarRating rating={tool.rating} size="sm" />
+    <span class="text-sm font-medium text-slate-600">{priceLabel}</span>
+  </div>
+
+  <p class="mt-3 line-clamp-2 text-sm text-slate-600">{tool.description}</p>
+
+  <div class="mt-4 flex items-center justify-between">
+    <UpdatedBadge date={tool.updated} />
+    <AffiliateCTA affiliateKey={tool.affiliateKey} />
+  </div>
+</article>

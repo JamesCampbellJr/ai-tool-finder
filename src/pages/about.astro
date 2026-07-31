@@ -1,16 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { breadcrumbFor } from '../lib/api';
+import { organizationJsonLd, breadcrumbJsonLd } from '../lib/jsonld';
+
+const jsonLd = [organizationJsonLd(), breadcrumbJsonLd(breadcrumbFor({ label: 'About', href: '/about' }))];
 ---
 
-<Layout title="About — AI Tool Finder">
-  <h1 class="mb-4 text-3xl font-bold">About AI Tool Finder</h1>
-  <p class="max-w-2xl text-slate-600">
-    AI Tool Finder helps solopreneurs and small teams cut through the noise and
-    pick the right AI tool for their workflow and budget. We publish honest
-    comparisons, hands-on testing notes, and buying guides — not hype.
-  </p>
-  <p class="mt-4 max-w-2xl text-sm text-slate-400">
-    Full content engine launches in the next milestone. See the affiliate
-    disclosure and individual tool pages as they go live.
-  </p>
+<Layout title="About — AI Tool Finder" description="How AI Tool Finder tests tools and keeps reviews honest." jsonLd={jsonLd}>
+  <h1 class="text-3xl font-bold text-slate-900">About AI Tool Finder</h1>
+  <article class="prose mt-4">
+    <p>
+      AI Tool Finder reviews AI software the way a buyer actually evaluates it: hands-on, with
+      real briefs, and a consistent three-axis score for ease, power, and value.
+    </p>
+    <p>
+      We don't take payments to change a rating. Where we use affiliate links, they're disclosed
+      on every page and explained in our <a href="/disclosure">disclosure</a>.
+    </p>
+    <p>
+      Questions or a tool we've missed? <a href="/contact">Get in touch</a>.
+    </p>
+  </article>
 </Layout>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  rating: number; // 0–5, one decimal
+  size?: 'sm' | 'md' | 'lg';
+  showValue?: boolean;
+}
+const { rating, size = 'md', showValue = true } = Astro.props;
+const pct = Math.max(0, Math.min(100, (rating / 5) * 100));
+const dim = size === 'sm' ? 'h-3 w-20 text-xs' : size === 'lg' ? 'h-5 w-32 text-base' : 'h-4 w-24 text-sm';
+---
+
+<span class="inline-flex items-center gap-2">
+  <span class={`relative inline-block ${dim.split(' ').find((c) => c.startsWith('w-'))} h-4`}>
+    <span class="absolute inset-0 rounded bg-slate-200"></span>
+    <span class="absolute inset-y-0 left-0 rounded bg-amber-400" style={`width:${pct}%`}></span>
+  </span>
+  {showValue && <span class="font-semibold text-slate-700">{rating.toFixed(1)}</span>}
+</span>

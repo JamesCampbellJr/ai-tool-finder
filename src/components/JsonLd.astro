@@ -1,0 +1,9 @@
+---
+// JSON-LD structured data emitter (API_AND_DATA_SPEC.md §6).
+// Pass a schema.org object; it's serialized as <script type="application/ld+json">.
+interface Props {
+  schema: Record<string, unknown>;
+}
+const { schema } = Astro.props;
+---
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

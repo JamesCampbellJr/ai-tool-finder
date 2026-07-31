@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbFor } from '../lib/api';
+import { breadcrumbJsonLd } from '../lib/jsonld';
+
+// Contact form posts to the DEFERRED /api/contact serverless fn (spec §5.2).
+// Until that endpoint is enabled, the page also offers a mailto: fallback so
+// the form never dead-ends (no runtime dependency on the function existing).
+const mailto = 'mailto:hello@ai-tool-finder.com?subject=AI%20Tool%20Finder%20contact';
+const jsonLd = [breadcrumbJsonLd(breadcrumbFor({ label: 'Contact', href: '/contact' }))];
+---
+
+<Layout title="Contact — AI Tool Finder" description="Get in touch with the AI Tool Finder editors." jsonLd={jsonLd}>
+  <h1 class="text-3xl font-bold text-slate-900">Contact us</h1>
+  <p class="mt-2 text-slate-600">
+    Found a broken link, a tool we should review, or a correction? Send it over.
+  </p>
+
+  <form action="/api/contact" method="post" class="mt-6 max-w-lg space-y-4">
+    <div>
+      <label class="block text-sm font-semibold text-slate-700" for="name">Name</label>
+      <input id="name" name="name" required class="mt-1 w-full rounded border border-slate-300 p-2" />
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-slate-700" for="email">Email</label>
+      <input id="email" name="email" type="email" required class="mt-1 w-full rounded border border-slate-300 p-2" />
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-slate-700" for="message">Message</label>
+      <textarea id="message" name="message" required maxlength="2000" rows="5" class="mt-1 w-full rounded border border-slate-300 p-2"></textarea>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="submit" class="rounded-lg bg-brand px-5 py-2 font-semibold text-white hover:bg-brand-dark">
+        Send
+      </button>
+      <a href={mailto} class="text-sm text-brand hover:underline">or email us directly</a>
+    </div>
+  </form>
+</Layout>

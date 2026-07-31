@@ -1,0 +1,22 @@
+---
+import type { Crumb } from '../lib/types';
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class="mb-6 text-sm text-slate-500">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {crumbs.map((c, i) => (
+      <li class="flex items-center gap-1.5">
+        {i > 0 && <span class="text-slate-300">/</span>}
+        {i === crumbs.length - 1 ? (
+          <span class="font-medium text-slate-700" aria-current="page">{c.label}</span>
+        ) : (
+          <a href={c.href} class="hover:text-brand">{c.label}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

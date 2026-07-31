@@ -1,0 +1,26 @@
+---
+// Reusable monetized outbound link. Spec §3.2: components MUST route affiliate
+// URLs through `getAffiliateLink()` only — never build URLs inline. When no
+// affiliate URL is configured the link still renders (placeholder mode) so the
+// full click-through flow works end-to-end and is testable locally.
+import { getAffiliateLink } from '../data/links';
+
+interface Props {
+  affiliateKey: string; // matches links.ts key (== tool.affiliateKey)
+  class?: string;
+  cta?: string;
+}
+
+const { affiliateKey, class: className = '', cta } = Astro.props;
+
+const link = getAffiliateLink(affiliateKey);
+const href = link.url && link.url.trim() !== '' ? link.url : '#';
+const placeholder = href === '#';
+const label = cta ?? link.label;
+// FTC §5 + Google guidance: monetized outbound links are nofollow + sponsored.
+const rel = 'nofollow noopener sponsored';
+---
+
+<a href={href} rel={rel} target="_blank" data-affiliate={link.key} class={className}>
+  {label}{placeholder && <span class="ml-1 align-super text-[10px] text-amber-600">[demo]</span>}
+</a>

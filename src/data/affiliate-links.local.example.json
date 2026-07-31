@@ -1,0 +1,19 @@
+{
+  "_comment": "TEMPLATE. Copy to affiliate-links.local.json (gitignored) and fill in real affiliate URLs. The filesystem/MCP agent writes affiliate-links.local.json directly so content agents can swap IDs without touching source. CI may instead inject AFFILIATE_LINKS_OVERRIDE='{\"key\":{\"url\":\"...\"}}'. Unknown keys fall back to the defaults in links.ts; invalid (non-http(s)) URLs are rejected and the link stays in placeholder mode so a bad override can never break the build.",
+  "jasper": {
+    "url": "https://jasper.ai/free-trial?via=YOUR_AFFILIATE_ID",
+    "label": "Try Jasper Free"
+  },
+  "midjourney": {
+    "url": "https://midjourney.com/app/subscribe?ref=YOUR_AFFILIATE_ID",
+    "label": "Join Midjourney"
+  },
+  "github-copilot": {
+    "url": "https://github.com/features/copilot/signup?ref=YOUR_AFFILIATE_ID",
+    "label": "Try GitHub Copilot"
+  },
+  "elevenlabs": {
+    "url": "https://elevenlabs.io/?ref=YOUR_AFFILIATE_ID",
+    "label": "Try ElevenLabs"
+  }
+}

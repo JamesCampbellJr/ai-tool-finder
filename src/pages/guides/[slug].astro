@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AffiliateCTA from '../../components/AffiliateCTA.astro';
+import UpdatedBadge from '../../components/UpdatedBadge.astro';
+import Faq from '../../components/Faq.astro';
+import { getGuide, getTool } from '../../lib/api';
+import { breadcrumbFor } from '../../lib/api';
+import { contentPageJsonLd } from '../../lib/jsonld';
+import { ICP_LABELS } from '../../data/taxonomy';
+
+const { slug } = Astro.params;
+const guide = slug ? await getGuide(slug) : undefined;
+if (!guide) return Astro.redirect('/404');
+
+const tools = (await Promise.all(guide.tools.map(getTool))).filter((t) => t !== undefined);
+const pickTool = tools.find((t) => guide.tldr.find((r) => r.tool === t!.slug)?.pick);
+const crumbs = breadcrumbFor({ label: guide.title, href: `/guides/${guide.slug}` });
+const jsonLd = contentPageJsonLd({
+  headline: guide.title,
+  description: guide.description,
+  dateModified: guide.updated,
+  faq: guide.faq,
+  crumbs,
+});
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('guides');
+  return entries.map((e) => ({ params: { slug: e.slug } }));
+}
+
+---
+
+
+<Layout title={`${guide.title} — AI Tool Finder`} description={guide.description} jsonLd={jsonLd}>
+  <Breadcrumbs crumbs={crumbs} />
+  <span class="text-xs font-semibold uppercase tracking-wide text-brand">{ICP_LABELS[guide.icp]}</span>
+  <h1 class="mt-1 text-3xl font-bold text-slate-900">{guide.title}</h1>
+  <p class="mt-3 max-w-2xl text-slate-600">{guide.intro}</p>
+  <div class="mt-3"><UpdatedBadge date={guide.updated} /></div>
+
+  <!-- TL;DR table -->
+  <section class="mt-8 overflow-x-auto">
+    <h2 class="text-xl font-bold text-slate-900">At a glance</h2>
+    <table class="mt-3 w-full border-collapse text-sm">
+      <thead>
+        <tr class="bg-slate-50">
+          <th class="border border-slate-200 px-3 py-2 text-left font-semibold">Tool</th>
+          <th class="border border-slate-200 px-3 py-2 text-left font-semibold">Use</th>
+          <th class="border border-slate-200 px-3 py-2 text-left font-semibold">Price</th>
+          <th class="border border-slate-200 px-3 py-2 text-left font-semibold">Our pick</th>
+        </tr>
+      </thead>
+      <tbody>
+        {guide.tldr.map((r) => (
+          <tr>
+            <td class="border border-slate-200 px-3 py-2 font-medium">{r.tool}</td>
+            <td class="border border-slate-200 px-3 py-2">{r.use}</td>
+            <td class="border border-slate-200 px-3 py-2">{r.price}</td>
+            <td class="border border-slate-200 px-3 py-2">{r.pick ? '✅' : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Tool cards -->
+  <section class="mt-8">
+    <h2 class="text-xl font-bold text-slate-900">The stack</h2>
+    <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {tools.map((t) => (
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <div class="flex items-center justify-between">
+            <a href={`/tools/${t.slug}`} class="font-bold text-slate-900 hover:text-brand">{t.title}</a>
+            <AffiliateCTA affiliateKey={t.affiliateKey} />
+          </div>
+          <p class="mt-1 text-sm text-slate-600">{t.tagline}</p>
+        </div>
+      ))}
+    </div>
+    {pickTool && (
+      <p class="mt-3 text-sm text-slate-600">
+        <span class="font-semibold">Top pick:</span>
+        <a href={`/tools/${pickTool.slug}`} class="text-brand hover:underline">{pickTool.title}</a>
+      </p>
+    )}
+  </section>
+
+  <article class="prose mt-8"><slot /></article>
+
+  <Faq faq={guide.faq} />
+</Layout>

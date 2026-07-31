@@ -1,0 +1,67 @@
+---
+import { getAffiliateLink } from '../data/links';
+interface Props {
+  affiliateKey: string;
+  className?: string;
+  track?: boolean; // when true, fire the optional click analytics beacon
+}
+const { affiliateKey, className = '', track = true } = Astro.props;
+const link = getAffiliateLink(affiliateKey);
+const href = link.url && link.url.length > 0 && link.url !== '#' ? link.url : '#';
+const configured = href !== '#';
+// All CTAs route through getAffiliateLink() (spec §3.2). Never build URLs inline.
+const trackId = track && configured ? `aff-click-${affiliateKey}` : undefined;
+// Where the click beacon goes. On a pure-static SSG, POST /api/click cannot run
+// server-side (Astro: "POST requests are not available for a static site"), so we
+// beacon to PUBLIC_CLICK_ANALYTICS_URL when set (your own edge fn or Plausible/GA4).
+// If unset, we still fire at same-origin /api/click so it works once the site is
+// deployed with an SSR adapter (output: 'hybrid' + adapter) — safe no-op otherwise.
+const clickEndpoint =
+  (import.meta.env.PUBLIC_CLICK_ANALYTICS_URL as string | undefined) || '/api/click';
+---
+{
+  configured ? (
+    <a
+      id={trackId}
+      href={href}
+      target="_blank"
+      rel="sponsored noopener"
+      data-affiliate-key={affiliateKey}
+      data-affiliate-program={link.program}
+      class={`inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark ${className}`}
+    >
+      {link.label}
+    </a>
+  ) : (
+    <a
+      href={href}
+      class={`inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark ${className}`}
+      aria-disabled="true"
+      title="Affiliate link not configured yet"
+    >
+      {link.label}
+    </a>
+  )
+}
+
+{trackId && (
+  <script is:inline define:vars={{ id: trackId, key: affiliateKey, clickEndpoint }}>
+    (function () {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('click', function () {
+        try {
+          var body = JSON.stringify({ key: key, ts: new Date().toISOString() });
+          if (navigator.sendBeacon) {
+            var blob = new Blob([body], { type: 'application/json' });
+            navigator.sendBeacon(clickEndpoint, blob);
+          } else {
+            fetch(clickEndpoint, { method: 'POST', body: body, headers: { 'content-type': 'application/json' }, keepalive: true });
+          }
+        } catch (e) {
+          // Best-effort tracking must never block navigation.
+        }
+      });
+    })();
+  </script>
+)}

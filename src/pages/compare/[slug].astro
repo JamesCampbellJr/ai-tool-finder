@@ -1,0 +1,71 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Faq from '../../components/Faq.astro';
+import { getComparison, getTool } from '../../lib/api';
+import { breadcrumbFor } from '../../lib/api';
+import { contentPageJsonLd } from '../../lib/jsonld';
+
+const { slug } = Astro.params;
+const cmp = slug ? await getComparison(slug) : undefined;
+if (!cmp) return Astro.redirect('/404');
+
+const toolA = await getTool(cmp.toolA);
+const toolB = await getTool(cmp.toolB);
+const crumbs = breadcrumbFor({ label: cmp.title, href: `/compare/${cmp.slug}` });
+const jsonLd = contentPageJsonLd({
+  headline: cmp.title,
+  description: cmp.description,
+  dateModified: cmp.updated,
+  faq: cmp.faq,
+  crumbs,
+});
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('compare');
+  return entries.map((e) => ({ params: { slug: e.slug } }));
+}
+
+---
+
+
+<Layout title={`${cmp.title} — AI Tool Finder`} description={cmp.description} jsonLd={jsonLd}>
+  <Breadcrumbs crumbs={crumbs} />
+  <h1 class="text-3xl font-bold text-slate-900">{cmp.title}</h1>
+
+  <div class="mt-4 rounded-xl border border-brand bg-brand-light p-4">
+    <span class="text-sm font-semibold uppercase tracking-wide text-brand">Verdict</span>
+    <p class="mt-1 text-slate-800">{cmp.verdict}</p>
+  </div>
+
+  <!-- Spec table -->
+  <section class="mt-8 overflow-x-auto">
+    <table class="w-full border-collapse text-sm">
+      <thead>
+        <tr class="bg-slate-50">
+          <th class="border border-slate-200 px-4 py-3 text-left font-semibold">Feature</th>
+          <th class="border border-slate-200 px-4 py-3 text-left font-semibold">
+            <a href={toolA ? `/tools/${toolA.slug}` : '#'} class="hover:text-brand">{cmp.toolA}</a>
+          </th>
+          <th class="border border-slate-200 px-4 py-3 text-left font-semibold">
+            <a href={toolB ? `/tools/${toolB.slug}` : '#'} class="hover:text-brand">{cmp.toolB}</a>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {cmp.specTable.map((row) => (
+          <tr>
+            <td class="border border-slate-200 px-4 py-3 font-medium">{row.feature}</td>
+            <td class="border border-slate-200 px-4 py-3">{row.a}</td>
+            <td class="border border-slate-200 px-4 py-3">{row.b}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <article class="prose mt-8"><slot /></article>
+
+  <Faq faq={cmp.faq} />
+</Layout>

@@ -55,5 +55,31 @@
     "autoRenew": true,
     "registeredAt": "2026-08-01T02:48:23.943Z",
     "idempotencyKey": "569c7fd8-efd1-492a-96e1-10a18f34a97a"
+  },
+  "ownership_confirmation": {
+    "document": "evidence/registrar_account_ownership_confirmation.md",
+    "generated_at": "2026-08-01T03:45:00Z",
+    "generated_by": "t_b3796f19",
+    "status": "CONFIRMED",
+    "scope": "project",
+    "project_entity_id": "prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "registrar_account_id": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "evidence_files": [
+      "evidence/domain_confirmation_2026-08-01.json",
+      "evidence/domain_confirmation_2026-08-01.pdf",
+      "evidence/transaction_ref_2026-08-01.txt",
+      "evidence/ownership_verification_2026-08-01.json",
+      "evidence/ownership_verification_report.md",
+      "project-metadata.json",
+      "account-binding-record.json",
+      "account-confirmation.md",
+      "ownership-scope.md",
+      "credentials.md",
+      "VAULT.md",
+      "registrar-account-object.json",
+      "REGISTRAR_ACCOUNT_CREATION_RESULT.md",
+      "REGISTRAR_DETAILS_SUMMARY.md",
+      "vault-audit.log"
+    ]
   }
 }

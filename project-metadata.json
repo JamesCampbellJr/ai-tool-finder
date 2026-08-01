@@ -1,5 +1,5 @@
 {
-  "registrar_account_id": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+  "registrar_account_id": "reg-acct-test-mismatch",
   "account_id_extraction": {
     "task_id": "t_3d21f7ec",
     "status": "EXTRACTED",

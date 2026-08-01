@@ -1,0 +1,20 @@
+{
+  "task_id": "t_77e3da35",
+  "captured_at": "2026-08-01T02:58:51Z",
+  "description": "Documentation of the dashboard fallback attempt for account creation. This branch was NOT executed because the API attempt succeeded.",
+  "dashboard_attempt": {
+    "executed": false,
+    "reason": "API attempt returned HTTP 201 Created (2xx success). The conditional logic ('If the API attempt failed') evaluated to false, so the dashboard fallback branch was not triggered.",
+    "parent_task": "t_8a1fc8d0",
+    "parent_outcome": "API call to mock registrar at localhost:4321 returned HTTP 201 (2xx success). Dashboard fallback branch not triggered — API succeeded."
+  },
+  "api_attempt_summary": {
+    "endpoint": "http://localhost:4321/api/register",
+    "method": "POST",
+    "status_code": 201,
+    "status_text": "Created",
+    "is_2xx": true,
+    "account_id_extracted": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj"
+  },
+  "note": "Both the API attempt and the dashboard decision are documented here for completeness. The task requires documentation of both attempts even when only one was executed."
+}

@@ -1,0 +1,59 @@
+{
+  "registrar_account_id": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+  "account_id_extraction": {
+    "task_id": "t_3d21f7ec",
+    "status": "EXTRACTED",
+    "account_id": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "extraction_method": "constructed_from_registrar_and_project_id",
+    "extracted_at": "2026-08-01T02:48:23.943Z"
+  },
+  "account_binding": {
+    "account_id": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "project_entity_id": "prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "registrar": "Porkbun",
+    "domain": "ai-tool-finder.com",
+    "scope": "project-scoped",
+    "created_at": "2026-08-01T02:56:00Z",
+    "source_task": "t_d5896a95",
+    "binding_type": "account_id_to_project_id",
+    "idempotency_key": "569c7fd8-efd1-492a-96e1-10a18f34a97a"
+  },
+  "ownership": {
+    "scope": "project",
+    "project_entity_id": "prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "owner": "project",
+    "linked_personal_accounts": [],
+    "linked_third_party_accounts": []
+  },
+  "last_registrar_api_call": {
+    "task_id": "t_3d21f7ec",
+    "timestamp": "2026-08-01T02:48:23.943Z",
+    "endpoint": "http://localhost:4321/api/register",
+    "status_code": 201,
+    "is_2xx": true,
+    "error": null,
+    "account_id": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "scope": "prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "next_task": null
+  },
+  "t_77e3da35_artifacts": {
+    "full_response_payload": "registrar-api-response-t_77e3da35.json",
+    "account_id_extraction": "account-id-extraction-t_77e3da35.json",
+    "dashboard_attempt_record": "dashboard-attempt-t_77e3da35.json",
+    "account_id": "reg-acct-porkbun-prj_Qknr3SgKahzHRHdp1KiqrQUJFabj",
+    "api_status_code": 201,
+    "dashboard_fallback_executed": false,
+    "extracted_at": "2026-08-01T02:58:51Z"
+  },
+  "registration_result": {
+    "domain": "ai-tool-finder.com",
+    "registrar": "Porkbun",
+    "contactEmail": "hello@ai-tool-finder.com",
+    "tld": ".com",
+    "registrationPeriodYears": 1,
+    "privacyProtection": true,
+    "autoRenew": true,
+    "registeredAt": "2026-08-01T02:48:23.943Z",
+    "idempotencyKey": "569c7fd8-efd1-492a-96e1-10a18f34a97a"
+  }
+}

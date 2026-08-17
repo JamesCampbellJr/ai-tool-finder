@@ -14,11 +14,7 @@ const SENSITIVE_HEADER_RE = /authorization|cookie|set-cookie/i;
 const SENSITIVE_BODY_RE = /password|token|secret|key|apikey|api_key/i;
 
 /** Default set of header names to redact (lowercased). */
-const REDACTED_HEADERS = new Set([
-  "authorization",
-  "cookie",
-  "set-cookie",
-]);
+const REDACTED_HEADERS = new Set(["authorization", "cookie", "set-cookie"]);
 
 /**
  * Returns true if a header name should be redacted.
@@ -150,9 +146,7 @@ export function createPairLogger() {
   const correlationId = generateCorrelationId();
   return {
     correlationId,
-    logRequest: (opts) =>
-      logRequest({ correlationId, ...opts }),
-    logResponse: (opts) =>
-      logResponse({ correlationId, ...opts }),
+    logRequest: (opts) => logRequest({ correlationId, ...opts }),
+    logResponse: (opts) => logResponse({ correlationId, ...opts }),
   };
 }

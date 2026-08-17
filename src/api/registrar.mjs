@@ -23,9 +23,7 @@ import { fileURLToPath } from "node:url";
 
 const DEFAULT_REGISTRAR_API_URL = "https://registrar.example.com/api";
 const DEFAULT_TIMEOUT_MS = 10_000;
-const FAILURE_ARTIFACT_DIR = fileURLToPath(
-  new URL("../../", import.meta.url),
-);
+const FAILURE_ARTIFACT_DIR = fileURLToPath(new URL("../../", import.meta.url));
 
 /**
  * Create a registrar account via the registrar API.
@@ -97,8 +95,14 @@ export async function recordFailure(params) {
 
   const timestamp = new Date().toISOString();
   const taskSlug = task_id.replace(/^t_/, "");
-  const artifactPath = join(FAILURE_ARTIFACT_DIR, `non-2xx-failure-${task_id}.json`);
-  const signalPath = join(FAILURE_ARTIFACT_DIR, `failure-signal-${task_id}.json`);
+  const artifactPath = join(
+    FAILURE_ARTIFACT_DIR,
+    `non-2xx-failure-${task_id}.json`,
+  );
+  const signalPath = join(
+    FAILURE_ARTIFACT_DIR,
+    `failure-signal-${task_id}.json`,
+  );
 
   // Parse the response body if it's JSON, otherwise keep as raw string.
   let parsedBody;
@@ -146,7 +150,11 @@ export async function recordFailure(params) {
   };
 
   // Write the structured failure artifact.
-  await writeFile(artifactPath, JSON.stringify(artifact, null, 2) + "\n", "utf-8");
+  await writeFile(
+    artifactPath,
+    JSON.stringify(artifact, null, 2) + "\n",
+    "utf-8",
+  );
 
   // Write the failure signal file for the dashboard fallback task.
   const signal = {
@@ -190,11 +198,25 @@ function httpStatusText(code) {
  * retrying once on transient 5xx/429 errors or transport errors.
  * Tracks retry state via the `retried` flag to avoid infinite loops.
  */
-async function finalizeResponse(rawResponse, apiUrl, body, client, timeoutMs, retried = false) {
+async function finalizeResponse(
+  rawResponse,
+  apiUrl,
+  body,
+  client,
+  timeoutMs,
+  retried = false,
+) {
   // Transport-level error (DNS, timeout, connection) — retry once
   if (!retried && isTransportError(rawResponse)) {
     const retryResponse = await client(apiUrl, body);
-    return finalizeResponse(retryResponse, apiUrl, body, client, timeoutMs, true);
+    return finalizeResponse(
+      retryResponse,
+      apiUrl,
+      body,
+      client,
+      timeoutMs,
+      true,
+    );
   }
 
   // If still a transport error after retry, surface it directly
@@ -217,7 +239,14 @@ async function finalizeResponse(rawResponse, apiUrl, body, client, timeoutMs, re
   // 5xx or 429 — retry once with the same client
   if (!retried && shouldRetry(status_code)) {
     const retryResponse = await client(apiUrl, body);
-    return finalizeResponse(retryResponse, apiUrl, body, client, timeoutMs, true);
+    return finalizeResponse(
+      retryResponse,
+      apiUrl,
+      body,
+      client,
+      timeoutMs,
+      true,
+    );
   }
 
   // Non-retryable error or retry exhausted — record failure and surface it

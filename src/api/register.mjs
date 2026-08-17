@@ -29,8 +29,7 @@ const IDEMPOTENCY_HEADER = "idempotency-key";
 
 export function createRegisterHandler(opts = {}) {
   const stores = opts.stores || {};
-  const idempotencyStore =
-    stores.idempotency || createIdempotencyStore();
+  const idempotencyStore = stores.idempotency || createIdempotencyStore();
   const ttlMs = opts.ttlMs ?? DEFAULT_TTL_MS;
 
   /**
@@ -42,10 +41,8 @@ export function createRegisterHandler(opts = {}) {
    */
   return async function handleRegister(args = {}) {
     // ── Log the incoming request ──────────────────────────
-    const rawBody =
-      args.parsed !== undefined ? args.parsed : args.raw;
-    const reqHeaders =
-      args.headers || {};
+    const rawBody = args.parsed !== undefined ? args.parsed : args.raw;
+    const reqHeaders = args.headers || {};
     logRequest({
       method: "POST",
       url: "/api/register",
@@ -82,9 +79,7 @@ export function createRegisterHandler(opts = {}) {
     const registrar =
       typeof body.registrar === "string" ? body.registrar.trim() : "";
     const contactEmail =
-      typeof body.contactEmail === "string"
-        ? body.contactEmail.trim()
-        : "";
+      typeof body.contactEmail === "string" ? body.contactEmail.trim() : "";
 
     if (!domain) {
       const resp = {

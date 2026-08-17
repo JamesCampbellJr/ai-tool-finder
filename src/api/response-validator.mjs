@@ -78,7 +78,14 @@ export async function validateResponse(rawResponse, opts = {}) {
   if (isTransportError(rawResponse)) {
     if (url && body !== undefined && client) {
       const retryResponse = await client(url, body, headers);
-      return extractAccountFields(retryResponse, url, body, headers, retryDelayMs, client);
+      return extractAccountFields(
+        retryResponse,
+        url,
+        body,
+        headers,
+        retryDelayMs,
+        client,
+      );
     }
     throw {
       error_type: rawResponse.error_type,
@@ -88,14 +95,29 @@ export async function validateResponse(rawResponse, opts = {}) {
   }
 
   // ── HTTP response ──────────────────────────────────────────
-  return extractAccountFields(rawResponse, url, body, headers, retryDelayMs, client);
+  return extractAccountFields(
+    rawResponse,
+    url,
+    body,
+    headers,
+    retryDelayMs,
+    client,
+  );
 }
 
 /**
  * Internal: handle the HTTP response (2xx → extract, non-2xx → retry or throw).
  * Tracks retry state via the `retried` flag to avoid infinite loops.
  */
-async function extractAccountFields(rawResponse, url, body, headers, retryDelayMs, client, retried = false) {
+async function extractAccountFields(
+  rawResponse,
+  url,
+  body,
+  headers,
+  retryDelayMs,
+  client,
+  retried = false,
+) {
   const { status_code, body: responseBody } = rawResponse;
 
   // ── Success (2xx) ──────────────────────────────────
@@ -104,10 +126,24 @@ async function extractAccountFields(rawResponse, url, body, headers, retryDelayM
   }
 
   // ── Non-2xx: retry once for transient failures ─────────────
-  if (!retried && shouldRetry(status_code) && url && body !== undefined && client) {
+  if (
+    !retried &&
+    shouldRetry(status_code) &&
+    url &&
+    body !== undefined &&
+    client
+  ) {
     await sleep(retryDelayMs);
     const retryResponse = await client(url, body, headers);
-    return extractAccountFields(retryResponse, url, body, headers, retryDelayMs, client, true);
+    return extractAccountFields(
+      retryResponse,
+      url,
+      body,
+      headers,
+      retryDelayMs,
+      client,
+      true,
+    );
   }
 
   // ── Non-2xx, non-retryable or retry exhausted ──────────────
@@ -138,9 +174,7 @@ function parseSuccessBody(responseBody) {
       ? parsed.account_id
       : null;
   const scope =
-    parsed.scope !== undefined && parsed.scope !== null
-      ? parsed.scope
-      : null;
+    parsed.scope !== undefined && parsed.scope !== null ? parsed.scope : null;
 
   // Validate scope: it must be present and project-scoped.
   // A missing, null, empty, or non-project-scoped scope throws.

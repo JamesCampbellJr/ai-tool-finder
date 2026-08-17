@@ -7,7 +7,11 @@ import { describe, it, expect, vi } from "vitest";
 import { createHttpClient } from "../src/api/transport.mjs";
 
 type ErrorResult = { error_type: string; message: string; timestamp: string };
-type SuccessResult = { status_code: number; headers: Record<string, string>; body: string };
+type SuccessResult = {
+  status_code: number;
+  headers: Record<string, string>;
+  body: string;
+};
 type TransportResult = SuccessResult | ErrorResult;
 
 function isErrorResult(r: TransportResult): r is ErrorResult {
@@ -110,7 +114,9 @@ describe("createHttpClient", () => {
       text: () => Promise.resolve('{"id":"reg_001"}'),
     });
 
-    const result = await client("https://example.com/api", { email: "a@b.com" });
+    const result = await client("https://example.com/api", {
+      email: "a@b.com",
+    });
     expect(isErrorResult(result)).toBe(false);
     const ok = result as SuccessResult;
     expect(ok.status_code).toBe(201);
@@ -143,7 +149,8 @@ describe("createHttpClient", () => {
 
     const loggedCalls = stderr.mock.calls;
     const debugLogs = loggedCalls.filter(
-      (call) => typeof call[0] === "string" && JSON.parse(call[0]).level === "debug",
+      (call) =>
+        typeof call[0] === "string" && JSON.parse(call[0]).level === "debug",
     );
     expect(debugLogs.length).toBeGreaterThanOrEqual(1);
 
@@ -280,7 +287,8 @@ describe("createHttpClient", () => {
 
     const loggedCalls = stderr.mock.calls;
     const debugLogs = loggedCalls.filter(
-      (call) => typeof call[0] === "string" && JSON.parse(call[0]).level === "debug",
+      (call) =>
+        typeof call[0] === "string" && JSON.parse(call[0]).level === "debug",
     );
     expect(debugLogs.length).toBeGreaterThanOrEqual(1);
 

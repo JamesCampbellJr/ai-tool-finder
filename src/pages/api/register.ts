@@ -23,14 +23,11 @@ export async function POST(request: Request): Promise<Response> {
     // body may be empty or unreadable
   }
 
-  const idempotencyKey =
-    request.headers.get("idempotency-key") || undefined;
+  const idempotencyKey = request.headers.get("idempotency-key") || undefined;
 
   const r = await handler({
     raw,
-    headers: idempotencyKey
-      ? { "idempotency-key": idempotencyKey }
-      : {},
+    headers: idempotencyKey ? { "idempotency-key": idempotencyKey } : {},
     ip:
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       request.headers.get("x-real-ip") ||
@@ -42,9 +39,7 @@ export async function POST(request: Request): Promise<Response> {
     headers: {
       "content-type": "application/json",
       "access-control-allow-origin": "*",
-      ...(r.idempotencyKey
-        ? { "idempotency-key": r.idempotencyKey }
-        : {}),
+      ...(r.idempotencyKey ? { "idempotency-key": r.idempotencyKey } : {}),
     },
   });
 }

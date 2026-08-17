@@ -1,0 +1,47 @@
+---
+// Placeholder landing page served at the site root ("/") while the content
+// engine is being built/deployed. This is the project's provisioning default
+// (see DEFAULT_ROUTE_MODE in src/lib/site.ts). It renders identically with or
+// without a production server (no data fetching, no runtime deps).
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="AI Tool Finder — Coming Soon"
+  description="AI Tool Finder is launching soon — a curated directory and comparison site for AI tools. Live deployment in progress."
+>
+  <section class="text-center">
+    <p
+      class="mb-3 inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand"
+    >
+      Coming soon
+    </p>
+    <h1
+      class="mb-4 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl"
+    >
+      Find the right AI tool, fast.
+    </h1>
+    <p class="mx-auto mb-8 max-w-2xl text-lg text-slate-600">
+      AI Tool Finder is a curated directory and comparison site for AI
+      productivity and developer tools built for solopreneurs and small teams.
+      Honest comparisons and buying guides — not hype.
+    </p>
+    <div class="flex justify-center gap-4">
+      <a
+        href="/categories"
+        class="rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-dark"
+      >
+        Browse categories
+      </a>
+      <a
+        href="/about"
+        class="rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+      >
+        Learn more
+      </a>
+    </div>
+    <p class="mt-12 text-sm text-slate-400">
+      Placeholder site · live deployment in progress. Content engine launches next.
+    </p>
+  </section>
+</Layout>

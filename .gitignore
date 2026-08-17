@@ -30,6 +30,7 @@ Thumbs.db
 credentials.md
 VAULT.md
 vault-audit.log
+docs/security/VAULT_ACCESS_CONTROL.md
 registrar-account-object.json
 REGISTRAR_*.md
 REGISTRAR_*.json
@@ -56,3 +57,35 @@ evidence/registrar_account_ownership_confirmation.md
 evidence/domain_confirmation_*.json
 evidence/domain_confirmation_*.pdf
 HERMES_TMP*
+
+# access-control / status docs that may describe credentials (t_203277f8 hardening)
+TASK_*_STATUS.md
+HOSTING_PROJECT.md
+VERIFICATION_*.md
+VERIFY_*.md
+ownership-scope.md
+ownership-scope*
+VAULT_RETRIEVAL_TEST_*.json
+CREDENTIAL_VALIDATION_*.json
+REGISTRAR_DETAILS_EXTRACT_*.json
+REGISTRAR_DETAILS_EXTRACT_*.md
+REGISTRAR_IDENTITY_FIELDS_*.json
+account-id-*.json
+account-id-*.txt
+account-verification-*.json
+IDENTITY_FIELDS_FILTERED_*.json
+
+# broad registrar/secret artifact catch-all (defense in depth)
+*registrar*.json
+*registrar*.md
+*api-response*.json
+*api-failure*.json
+*account-confirmation*.json
+*account-creation*.json
+*account-id*.json
+*extracted-registrar*.json
+*registrar-account*.json
+*validation-error*.json
+*provisioning-report*.json
+*assembled-registration-request*.json
+*confirmation-payload*.json

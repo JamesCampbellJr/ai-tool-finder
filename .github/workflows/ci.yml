@@ -1,12 +1,18 @@
 name: CI
 
-# Trigger on all pushes and pull requests.
+# Run on every push (and on pull requests so PRs get the same gate).
 on:
   push:
   pull_request:
 
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  install:
+    name: Install dependencies
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +22,44 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm ci
+      - name: Install dependencies (ci, requires package-lock.json)
+        run: npm ci
+
+      # Share the installed tree with the build/test jobs so npm ci runs once.
+      - name: Upload node_modules
+        uses: actions/upload-artifact@v4
+        with:
+          name: node_modules
+          path: node_modules/
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    name: Build
+    needs: install
+    runs-on: ubuntu-latest
+    # Env vars set in the hosting environment, mapped in via secrets.
+    env:
+      PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
+      AFFILIATE_TAG: ${{ secrets.AFFILIATE_TAG }}
+      PUBLIC_ADS_ENABLED: ${{ secrets.PUBLIC_ADS_ENABLED }}
+      PUBLIC_ADS_PROVIDER: ${{ secrets.PUBLIC_ADS_PROVIDER }}
+      PUBLIC_ADS_SITE_ID: ${{ secrets.PUBLIC_ADS_SITE_ID }}
+      NEWSLETTER_API_KEY: ${{ secrets.NEWSLETTER_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      CONTACT_TO_EMAIL: ${{ secrets.CONTACT_TO_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download node_modules
+        uses: actions/download-artifact@v4
+        with:
+          name: node_modules
+          path: node_modules
 
       - name: Lint
         run: npm run lint
@@ -27,11 +70,40 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Test
-        run: npm run test
-
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: site
           path: dist/
+          if-no-files-found: error
+
+  test:
+    name: Test
+    needs: install
+    runs-on: ubuntu-latest
+    # Same hosting env vars as the build job.
+    env:
+      PUBLIC_SITE_URL: ${{ secrets.PUBLIC_SITE_URL }}
+      AFFILIATE_TAG: ${{ secrets.AFFILIATE_TAG }}
+      PUBLIC_ADS_ENABLED: ${{ secrets.PUBLIC_ADS_ENABLED }}
+      PUBLIC_ADS_PROVIDER: ${{ secrets.PUBLIC_ADS_PROVIDER }}
+      PUBLIC_ADS_SITE_ID: ${{ secrets.PUBLIC_ADS_SITE_ID }}
+      NEWSLETTER_API_KEY: ${{ secrets.NEWSLETTER_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      CONTACT_TO_EMAIL: ${{ secrets.CONTACT_TO_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Download node_modules
+        uses: actions/download-artifact@v4
+        with:
+          name: node_modules
+          path: node_modules
+
+      - name: Test
+        run: npm run test

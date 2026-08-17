@@ -1,25 +1,23 @@
 #!/usr/bin/env node
 // Spot-check: verify all 4 mandatory env vars from ENVIRONMENT_VARIABLES.md
 // are present and readable from the hosting environment.
-"use strict";
-const { existsSync } = require("fs");
-const path = require("path");
+//
+// ESM module (package.json has "type": "module"). Loads dotenv statically and
+// resolves __dirname from import.meta.url.
+import { existsSync, readFileSync } from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { config as dotenvConfig } from "dotenv";
 
-// Load .env manually so this script works outside Astro.
-let dotenv;
-try {
-  dotenv = require("dotenv");
-} catch {
-  dotenv = { config() {} };
-}
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const envPath = path.resolve(__dirname, ".env");
+const envPath = path.resolve(__dirname, "..", ".env");
 if (!existsSync(envPath)) {
   console.error("FAIL: .env file not found at", envPath);
   process.exit(1);
 }
 
-dotenv.config({ path: envPath });
+dotenvConfig({ path: envPath });
 
 const required = [
   { key: "PUBLIC_SITE_URL", expect: "https://ai-tool-finder.com" },
@@ -35,11 +33,6 @@ let ok = 0,
 for (const { key, expect, allowEmpty } of required) {
   const val = process.env[key] ?? "";
   const present = val !== "";
-  if (!allowEmpty && !expect) {
-    console.warn(
-      `  WARN: ${key} => "${val}" (no expected value documented, allowEmpty defaults to false)`,
-    );
-  }
   if (!allowEmpty && expect) {
     if (val === expect) {
       console.log(`  PASS: ${key} => "${val}"`);
@@ -50,9 +43,8 @@ for (const { key, expect, allowEmpty } of required) {
     }
   } else {
     // allowEmpty: presence check (must exist in .env, even if empty)
-    // We read process.env which drops vars with no = sign. To check "set but empty"
-    // we inspect the raw .env instead.
-    const raw = require("fs").readFileSync(envPath, "utf8");
+    // process.env drops vars with no = sign, so inspect the raw .env instead.
+    const raw = readFileSync(envPath, "utf8");
     const found = raw
       .split(/\r?\n/)
       .some(

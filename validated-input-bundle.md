@@ -2,7 +2,7 @@
 
 **Task:** t_363f5fed — Validate upstream inputs from tasks 0 and 1
 **Generated:** 2026-07-30
-**Status:** VALIDATED (with one gap — contact email must be supplied by human)
+**Status:** REJECTED — see BUNDLE_VALIDATION_REJECTED_t_bf61e8b6.md (contains personal/third-party account references; prior VALIDATED claim was a false negative)
 
 ---
 

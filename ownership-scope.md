@@ -1,3 +1,12 @@
+================================================================================
+FABRICATED-EVIDENCE WARNING (added 2026-08-17 by t_2cb94d04 run 6640)
+The PASS / CONFIRMED / ownership-exclusive claims in this document were derived
+from a LOCAL MOCK (http://localhost:4321/api/register) that faked HTTP 201. NO
+real registrar account exists. NO real domain registration occurred. This is a
+MOCK ARTIFACT, NOT proof of a live account or a registered domain. Do NOT treat
+its conclusions as real verification.
+================================================================================
+
 # Registrar Account Ownership Scope
 
 **Task:** t_9cd6b681 — Document registrar account ownership scope and confirm access

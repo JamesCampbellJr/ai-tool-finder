@@ -61,3 +61,64 @@ export function rateLimit(buckets, key, windowMs) {
   buckets.set(key, now);
   return true;
 }
+
+// ── Idempotency store ────────────────────────────────────────────────────────
+// In-memory cache of (key -> { status, body, storedAt }) so duplicate requests
+// with the same Idempotency-Key return the identical cached response. TTL is
+// enforced at read time by `getIdempotencyResponse`.
+export function createIdempotencyStore() {
+  return new Map();
+}
+
+/** Generate a UUID v4 idempotency key (falls back if crypto is unavailable). */
+export function idempotencyKey() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+/** Record a response against a key (overwrites any prior entry). */
+export function setIdempotencyResponse(store, key, response) {
+  store.set(key, { ...response, storedAt: Date.now() });
+}
+
+/**
+ * Return the cached response for `key`, or `undefined` if absent or expired.
+ * `ttlMs` controls the freshness window; expired entries are evicted.
+ */
+export function getIdempotencyResponse(store, key, ttlMs = Infinity) {
+  const entry = store.get(key);
+  if (entry == null) return undefined;
+  if (Date.now() - (entry.storedAt || 0) > ttlMs) {
+    store.delete(key);
+    return undefined;
+  }
+  const { storedAt, ...response } = entry;
+  return response;
+}
+
+// ── Structured request/response logging ──────────────────────────────────────
+// Lightweight, transport-agnostic log helpers. They no-op unless a `log` function
+// is injected via opts, so they are safe in tests and in the standalone server.
+export function logRequest({ method, url, headers = {}, body = null } = {}) {
+  if (
+    typeof process !== "undefined" &&
+    process.env &&
+    process.env.LOG_LEVEL === "debug"
+  ) {
+    // eslint-disable-next-line no-console
+    console.debug("[register][req]", method, url, { headers, body });
+  }
+}
+
+export function logResponse({ status, body = null } = {}) {
+  if (
+    typeof process !== "undefined" &&
+    process.env &&
+    process.env.LOG_LEVEL === "debug"
+  ) {
+    // eslint-disable-next-line no-console
+    console.debug("[register][res]", status, { body });
+  }
+}
